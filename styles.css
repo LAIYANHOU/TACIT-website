@@ -58,6 +58,8 @@ button { font: inherit; cursor: pointer; }
 .hero-sub { font-size: clamp(1.05rem, 1.7vw, 1.3rem); color: rgba(255,255,255,.88); max-width: 46ch; margin: 22px 0 18px; }
 .hero-authors .author-list { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; padding: 0; margin: 0 0 4px; font-weight: 600; }
 .hero-authors .affiliation { color: rgba(255,255,255,.66); font-size: .92rem; margin-bottom: 20px; }
+.hero-authors a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255,255,255,.3); text-decoration-thickness: 1px; transition: text-decoration-color .2s, color .2s; }
+.hero-authors a:hover { color: #fff; text-decoration-color: var(--orange-l); }
 .resource-links { display: flex; flex-wrap: wrap; gap: 10px; }
 .resource-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-size: .92rem; font-weight: 600; text-decoration: none; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(6px); transition: background .2s, transform .2s; }
 .resource-link:first-child { background: #fff; color: var(--night); border-color: #fff; }

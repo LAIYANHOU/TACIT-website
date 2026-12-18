@@ -17,14 +17,21 @@ if (config.showAuthors) {
   const names = document.createElement('ul');
   names.className = 'author-list';
   names.setAttribute('aria-label', 'Authors');
-  for (const name of config.authors) {
+  const linkOrText = entry => {
+    const { name, href } = typeof entry === 'string' ? { name: entry } : entry;
+    if (!href) return document.createTextNode(name);
+    const link = document.createElement('a');
+    link.href = href; link.textContent = name; link.target = '_blank'; link.rel = 'noopener';
+    return link;
+  };
+  for (const entry of config.authors) {
     const author = document.createElement('li');
-    author.textContent = name;
+    author.append(linkOrText(entry));
     names.append(author);
   }
   const affiliation = document.createElement('p');
   affiliation.className = 'affiliation';
-  affiliation.textContent = config.affiliation;
+  affiliation.append(linkOrText(config.affiliation));
   block.append(names, affiliation);
   block.hidden = false;
 }
@@ -52,7 +59,7 @@ for (const [key, resource] of Object.entries(config.links)) {
   document.querySelector('#resource-links').append(link);
 }
 // The displayed citation follows the author visibility setting.
-const authorField = config.showAuthors ? `  author = {${config.authors.map(name => {
+const authorField = config.showAuthors ? `  author = {${config.authors.map(entry => typeof entry === 'string' ? entry : entry.name).map(name => {
   const parts = name.split(' '); const last = parts.pop(); return `${last}, ${parts.join(' ')}`;
 }).join(' and ')}},\n` : '';
 const bibtex = `@misc{lai${config.citationYear}tacit,\n  title = {{${title}}},\n${authorField}  year = {${config.citationYear}},\n  eprint = {${config.arxivId}},\n  archivePrefix = {arXiv},\n  primaryClass = {${config.arxivClass}},\n  url = {https://arxiv.org/abs/${config.arxivId}}\n}`;

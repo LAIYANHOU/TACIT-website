@@ -3,8 +3,13 @@ window.TACIT_CONFIG = {
   showAuthors: true,
   showPublicationStatus: false,
   publicationStatus: '',
-  authors: ['Yanhou Lai', 'Fucai Zhu', 'Ruiqiang Wang', 'Koichi Hashimoto'],
-  affiliation: 'Tohoku University',
+  authors: [
+    { name: 'Yanhou Lai', href: 'https://www.ic.is.tohoku.ac.jp/members/' },
+    { name: 'Fucai Zhu', href: 'https://www.ic.is.tohoku.ac.jp/members/' },
+    { name: 'Ruiqiang Wang', href: 'https://www.ic.is.tohoku.ac.jp/members/' },
+    { name: 'Koichi Hashimoto', href: 'https://www.ic.is.tohoku.ac.jp/professor/en/' }
+  ],
+  affiliation: { name: 'Tohoku University', href: 'https://www.tohoku.ac.jp/en/' },
   citationYear: '2026',
   arxivId: '2609.24507',
   arxivClass: 'cs.RO',
