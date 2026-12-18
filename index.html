@@ -31,6 +31,7 @@
   <title>TACIT | Tactile Robot Learning for Dexterous Manipulation</title>
   <link rel="canonical" href="https://laiyanhou.github.io/TACIT-website/">
   <link rel="icon" href="assets/logo/TACIT_logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
   {
@@ -142,39 +143,40 @@
     <div class="wrap scrolly" data-scrolly>
       <div class="stage-wrap">
         <div class="stage" data-step="1" aria-hidden="true">
-          <div class="phase-row">
-            <div class="phase pre">Pre-contact <span>no touch yet</span></div>
+          <div class="fig-grid">
+            <span></span>
+            <div class="phase pre">Pre-contact<span>no touch yet</span></div>
             <div class="phase post">Contact observed</div>
-          </div>
-          <div class="grid5">
-            <div class="row-label">RGB-D</div>
-            <figure class="cell rgb c1"><img src="assets/story/fig1/rgb1.webp" alt=""><figcaption>t<sub>c−L</sub></figcaption></figure>
-            <figure class="cell rgb c2"><img src="assets/story/fig1/rgb2.webp" alt=""><figcaption>t<sub>c−L+1</sub></figcaption></figure>
-            <figure class="cell rgb c3"><img src="assets/story/fig1/rgb3.webp" alt=""><figcaption>…</figcaption></figure>
-            <figure class="cell rgb c4"><img src="assets/story/fig1/rgb4.webp" alt=""><figcaption class="tc">t<sub>c</sub></figcaption></figure>
-            <figure class="cell rgb c5"><img src="assets/story/fig1/rgb5.webp" alt=""><figcaption>t<sub>c+1</sub></figcaption></figure>
 
-            <div class="row-label">Touch</div>
+            <div class="row-label"><b>RGB-D</b><span>camera</span></div>
+            <div class="cell rgb c1"><img src="assets/story/fig1/rgb1.webp" alt=""></div>
+            <div class="cell rgb c2"><img src="assets/story/fig1/rgb2.webp" alt=""></div>
+            <div class="cell rgb c3"><img src="assets/story/fig1/rgb3.webp" alt=""></div>
+            <div class="cell rgb c4 is-tc"><img src="assets/story/fig1/rgb4.webp" alt=""></div>
+            <div class="cell rgb c5"><img src="assets/story/fig1/rgb5.webp" alt=""></div>
+
+            <div class="row-label"><b>Touch</b><span>3 fingertips</span></div>
             <div class="cell tac c1"><img src="assets/story/fig1/tac1.webp" alt=""></div>
             <div class="cell tac c2"><img src="assets/story/fig1/tac2.webp" alt=""></div>
             <div class="cell tac c3"><img src="assets/story/fig1/tac3.webp" alt=""></div>
             <div class="cell tac c4 lights"><img class="off" src="assets/story/fig1/tac1.webp" alt=""><img class="on" src="assets/story/fig1/tac4.webp" alt=""></div>
             <div class="cell tac c5 lights"><img class="off" src="assets/story/fig1/tac1.webp" alt=""><img class="on" src="assets/story/fig1/tac5.webp" alt=""></div>
 
+            <div class="row-label"><b>Time</b></div>
             <div class="timeline">
-              <svg viewBox="0 0 1000 90" preserveAspectRatio="none">
-                <line class="axis" x1="0" y1="22" x2="990" y2="22"/>
-                <line class="playhead" x1="0" y1="22" x2="990" y2="22"/>
-                <path class="arc a1" d="M700 26 C 700 80, 100 80, 100 26"/>
-                <path class="arc a2" d="M700 26 C 700 70, 300 70, 300 26"/>
-                <path class="arc a3" d="M700 26 C 700 58, 500 58, 500 26"/>
-                <circle class="dot d1" cx="100" cy="22" r="7"/><circle class="dot d2" cx="300" cy="22" r="7"/><circle class="dot d3" cx="500" cy="22" r="7"/>
-                <circle class="dot contact" cx="700" cy="22" r="9"/>
+              <svg class="arcs" viewBox="0 0 1000 44" preserveAspectRatio="none">
+                <path class="arc a3" d="M700 42 C 700 22, 500 22, 500 42"/>
+                <path class="arc a2" d="M700 42 C 700 10, 300 10, 300 42"/>
+                <path class="arc a1" d="M700 42 C 700 0, 100 0, 100 42"/>
               </svg>
-              <p class="arc-label">contact at <b>t<sub>c</sub></b> supervises earlier frames</p>
+              <div class="axis"><i class="progress"></i></div>
+              <i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i><i class="dot d4"></i><i class="dot d5"></i>
+              <div class="ticks">
+                <span class="math">t<sub>c−L</sub></span><span class="math">t<sub>c−L+1</sub></span><span class="math">⋯</span><span class="math tc">t<sub>c</sub></span><span class="math">t<sub>c+1</sub></span>
+              </div>
             </div>
 
-            <div class="row-label">Attention</div>
+            <div class="row-label"><b>Attention</b><span>from contact</span></div>
             <div class="cell att c1"><img src="assets/story/fig1/att1.webp" alt=""></div>
             <div class="cell att c2"><img src="assets/story/fig1/att2.webp" alt=""></div>
             <div class="cell att c3"><img src="assets/story/fig1/att3.webp" alt=""></div>
@@ -189,7 +191,7 @@
       </div>
       <div class="steps">
         <article class="step" data-step="1"><span class="step-n">01</span><h3>Record a demonstration</h3><p>The robot camera records the scene as the hand approaches the ball. Nothing has touched it yet.</p></article>
-        <article class="step" data-step="2"><span class="step-n">02</span><h3>Touch happens at t<sub>c</sub></h3><p>The fingertip sensors light up. Calibrated fingertip poses turn the active taxels into a 3D contact location in the robot frame.</p></article>
+        <article class="step" data-step="2"><span class="step-n">02</span><h3>Touch happens at <span class="math">t<sub>c</sub></span></h3><p>The fingertip sensors light up. Calibrated fingertip poses turn the active taxels into a 3D contact location in the robot frame.</p></article>
         <article class="step" data-step="3"><span class="step-n">03</span><h3>Send the location back in time</h3><p>The contact location becomes a soft Gaussian target on the camera points of earlier frames. An attention head learns to predict it from what the camera sees.</p></article>
         <article class="step" data-step="4"><span class="step-n">04</span><h3>At run time, no label is needed</h3><p>The policy predicts attention from the current camera points and acts on it: it reaches the object, makes contact and completes the task.</p></article>
       </div>
@@ -212,65 +214,66 @@
         <title id="arch-title">TACIT architecture</title>
         <desc id="arch-desc">RGB-D and fingertip tactile readings form a visuotactile point cloud. A 3D point encoder with proprioception gives the observation feature. A spatial attention head scores camera points; attention pooling gives a second feature. Both condition a diffusion action head. During training only, a contact event at time t_c defines a 3D Gaussian target that supervises the attention head.</desc>
         <defs>
-          <marker id="ah-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#2e7d4f"/></marker>
-          <marker id="ah-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#d9692b"/></marker>
-          <marker id="ah-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f5f86"/></marker>
+          <marker id="ah-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#2e7d4f"/></marker>
+          <marker id="ah-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#d9692b"/></marker>
+          <marker id="ah-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f5f86"/></marker>
           <linearGradient id="gz" x1="0" x2="1"><stop offset="0" stop-color="#e8f3ec"/><stop offset="1" stop-color="#2e7d4f"/></linearGradient>
           <linearGradient id="gc" x1="0" x2="1"><stop offset="0" stop-color="#e6eef4"/><stop offset="1" stop-color="#1f5f86"/></linearGradient>
         </defs>
         <g class="policy">
-          <rect class="frame-g" x="16" y="44" width="1248" height="356" rx="22"/>
-          <text class="frame-t g" x="40" y="32">Inference + training · policy path</text>
-          <image href="assets/story/arch/rgb.webp" x="40" y="80" width="200" height="150"/>
-          <rect class="img-border g" x="40" y="80" width="200" height="150" rx="4"/>
-          <image href="assets/story/arch/tac.webp" x="40" y="252" width="200" height="57"/>
-          <text class="cap" x="140" y="335">RGB-D + fingertip touch</text>
-          <path class="flow g" d="M244 155 H 268" marker-end="url(#ah-g)"/>
-          <path class="flow g" d="M244 280 H 256 V 200 H 268" marker-end="url(#ah-g)"/>
-          <image href="assets/story/arch/cloud.webp" x="276" y="80" width="230" height="230"/>
-          <rect class="img-border g" x="276" y="80" width="230" height="230" rx="4"/>
-          <text class="cap" x="391" y="335">visuotactile point cloud</text>
-          <path class="flow g" d="M510 125 H 538" marker-end="url(#ah-g)"/>
-          <path class="flow g" d="M510 265 H 538" marker-end="url(#ah-g)"/>
-          <rect class="box g" x="544" y="96" width="176" height="60" rx="12"/><text class="bt g" x="632" y="131">3D point encoder</text>
-          <path class="flow g" d="M722 126 H 746" marker-end="url(#ah-g)"/>
-          <rect class="box g" x="752" y="96" width="150" height="60" rx="12"/><text class="bt g" x="827" y="132">feature fusion</text>
-          <image href="assets/story/arch/proprio.webp" x="760" y="178" width="134" height="38"/>
-          <path class="flow p" d="M827 176 V 162"/>
-          <path class="flow g" d="M904 126 H 948" marker-end="url(#ah-g)"/>
-          <rect x="954" y="116" width="150" height="20" rx="3" fill="url(#gz)"/><text class="math" x="1110" y="108">Z<tspan class="sub" dy="5">obs</tspan></text>
-          <rect class="box o" x="544" y="232" width="176" height="66" rx="12"/><text class="bt o" x="632" y="261">spatial attention</text><text class="bt o" x="632" y="284">head Φ</text>
-          <path class="flow b" d="M722 265 H 752" marker-end="url(#ah-b)"/>
-          <image href="assets/story/arch/att.webp" x="758" y="206" width="150" height="150"/>
-          <rect class="img-border b" x="758" y="206" width="150" height="150" rx="4"/>
-          <text class="cap" x="833" y="378">attention w<tspan class="sub" dy="5">t</tspan></text>
-          <path class="flow b" d="M910 330 H 942" marker-end="url(#ah-b)"/>
-          <rect class="box b" x="948" y="306" width="162" height="46" rx="12"/><text class="bt b" x="1029" y="335">attention pooling</text>
+          <rect class="frame-g" x="16" y="48" width="1248" height="356" rx="20"/>
+          <text class="frame-t g" x="36" y="34">Inference + training<tspan class="light">: policy path</tspan></text>
+          <image href="assets/story/arch/rgb.webp" x="40" y="78" width="200" height="150"/>
+          <rect class="img-border g" x="40" y="78" width="200" height="150" rx="4"/>
+          <image href="assets/story/arch/tac.webp" x="40" y="244" width="200" height="49"/>
+          <text class="cap" x="140" y="322">RGB-D + fingertip touch</text>
+          <path class="flow g" d="M244 153 H 266" marker-end="url(#ah-g)"/>
+          <path class="flow g" d="M244 268 H 254 V 200 H 266" marker-end="url(#ah-g)"/>
+          <image href="assets/story/arch/cloud.webp" x="274" y="78" width="230" height="230"/>
+          <rect class="img-border g" x="274" y="78" width="230" height="230" rx="4"/>
+          <text class="cap" x="389" y="334">Visuotactile point cloud</text>
+          <path class="flow g" d="M508 126 H 536" marker-end="url(#ah-g)"/>
+          <path class="flow g" d="M508 265 H 536" marker-end="url(#ah-g)"/>
+          <rect class="box g" x="542" y="96" width="180" height="60" rx="12"/><text class="bt g" x="632" y="131.5">3D point encoder</text>
+          <path class="flow g" d="M724 126 H 746" marker-end="url(#ah-g)"/>
+          <rect class="box g" x="752" y="96" width="152" height="60" rx="12"/><text class="bt g" x="828" y="131.5">Feature fusion</text>
+          <image href="assets/story/arch/proprio.webp" x="762" y="172" width="132" height="18"/>
+          <text class="sm" x="828" y="210">Proprioception <tspan class="mi">s</tspan><tspan class="msub" dy="4">t</tspan></text>
+          <path class="flow p" d="M828 170 V 160"/>
+          <path class="flow g" d="M906 126 H 946" marker-end="url(#ah-g)"/>
+          <rect x="954" y="116" width="150" height="20" rx="3" fill="url(#gz)"/><text class="math" x="1112" y="132"><tspan class="mi">Z</tspan><tspan class="msub" dy="5">obs</tspan></text>
+          <rect class="box o" x="542" y="232" width="180" height="66" rx="12"/><text class="bt o" x="632" y="260">Spatial attention</text><text class="bt o" x="632" y="284">head <tspan class="mi">Φ</tspan></text>
+          <path class="flow b" d="M724 265 H 754" marker-end="url(#ah-b)"/>
+          <image href="assets/story/arch/att.webp" x="760" y="228" width="136" height="136"/>
+          <rect class="img-border b" x="760" y="228" width="136" height="136" rx="4"/>
+          <text class="cap" x="828" y="388">Attention <tspan class="mi">w</tspan><tspan class="msub" dy="5">t</tspan></text>
+          <path class="flow b" d="M898 330 H 936" marker-end="url(#ah-b)"/>
+          <rect class="box b" x="942" y="306" width="174" height="48" rx="12"/><text class="bt b" x="1029" y="335.5">Attention pooling</text>
           <path class="flow b" d="M1029 304 V 284" marker-end="url(#ah-b)"/>
-          <rect x="954" y="258" width="150" height="20" rx="3" fill="url(#gc)"/><text class="math" x="1110" y="286">C<tspan class="sub" dy="5">t</tspan></text>
+          <rect x="954" y="258" width="150" height="20" rx="3" fill="url(#gc)"/><text class="math" x="1112" y="274"><tspan class="mi">C</tspan><tspan class="msub" dy="5">t</tspan></text>
           <path class="flow g" d="M1029 138 V 170" marker-end="url(#ah-g)"/>
           <path class="flow b" d="M1029 256 V 222" marker-end="url(#ah-b)"/>
-          <rect class="box k" x="974" y="174" width="110" height="44" rx="10"/><text class="bt k" x="1029" y="202">concat</text>
-          <path class="flow o" d="M1086 196 H 1150" marker-end="url(#ah-o)"/>
-          <rect class="box o head" x="1156" y="96" width="92" height="250" rx="14"/>
-          <text class="bt o vert" transform="translate(1210 221) rotate(-90)">diffusion action head</text>
-          <text class="math" x="1202" y="378">a<tspan class="sub" dy="5">t:t+T</tspan></text>
+          <rect class="box k" x="979" y="174" width="100" height="44" rx="10"/><text class="bt k" x="1029" y="201.5">concat</text>
+          <path class="flow o" d="M1081 196 H 1150" marker-end="url(#ah-o)"/>
+          <rect class="box o head" x="1156" y="96" width="88" height="250" rx="14"/>
+          <text class="bt o vert" transform="translate(1206 221) rotate(-90)">Diffusion action head</text>
+          <text class="math" x="1200" y="380" text-anchor="middle"><tspan class="mi">a</tspan><tspan class="msub" dy="5">t:t+T</tspan></text>
         </g>
         <g class="training">
-          <rect class="frame-o" x="16" y="440" width="1248" height="166" rx="22"/>
-          <text class="frame-t o" x="40" y="430">Training only · tactile contact supervision</text>
-          <image href="assets/story/arch/contact.webp" x="40" y="478" width="200" height="57"/>
-          <text class="cap" x="140" y="560">contact observed at t<tspan class="sub" dy="5">c</tspan></text>
-          <path class="flow2 o" d="M244 506 H 270" marker-end="url(#ah-o)"/>
-          <rect class="box y" x="276" y="474" width="170" height="64" rx="12"/><text class="bt y" x="361" y="502">contact event</text><text class="sm" x="361" y="524">onset · centroid</text>
-          <path class="flow2 o" d="M448 506 H 474" marker-end="url(#ah-o)"/>
-          <rect class="box w" x="480" y="458" width="240" height="120" rx="12"/><text class="bt k" x="600" y="482">3D Gaussian target</text>
-          <image href="assets/story/arch/gauss.webp" x="508" y="488" width="184" height="82"/>
-          <path class="flow2 o" d="M722 506 H 748" marker-end="url(#ah-o)"/>
-          <rect class="box g" x="754" y="474" width="170" height="64" rx="12"/><text class="bt g" x="839" y="511">supervised frames</text>
-          <path class="flow2 o" d="M926 506 H 952" marker-end="url(#ah-o)"/>
-          <rect class="box o" x="958" y="474" width="230" height="64" rx="12"/><text class="bt o" x="1073" y="502">attention supervision</text><text class="sm" x="1073" y="524">pointwise BCE</text>
-          <path class="inject" d="M1073 472 V 420 H 632 V 302" marker-end="url(#ah-o)"/>
+          <rect class="frame-o" x="16" y="446" width="1248" height="160" rx="20"/>
+          <text class="frame-t o" x="36" y="434">Training only<tspan class="light">: tactile contact supervision</tspan></text>
+          <image href="assets/story/arch/contact.webp" x="40" y="476" width="200" height="49"/>
+          <text class="cap" x="140" y="556">Contact observed at <tspan class="mi">t</tspan><tspan class="msub" dy="5">c</tspan></text>
+          <path class="flow2 o" d="M244 506 H 268" marker-end="url(#ah-o)"/>
+          <rect class="box y" x="274" y="474" width="172" height="64" rx="12"/><text class="bt y" x="360" y="501">Contact event</text><text class="sm" x="360" y="522">onset · centroid</text>
+          <path class="flow2 o" d="M448 506 H 472" marker-end="url(#ah-o)"/>
+          <rect class="box w" x="478" y="462" width="244" height="124" rx="12"/><text class="bt k" x="600" y="487">3D Gaussian target</text>
+          <image href="assets/story/arch/gauss.webp" x="508" y="496" width="184" height="82"/>
+          <path class="flow2 o" d="M724 506 H 746" marker-end="url(#ah-o)"/>
+          <rect class="box g" x="752" y="474" width="190" height="64" rx="12"/><text class="bt g" x="847" y="511.5">Supervised frames</text>
+          <path class="flow2 o" d="M944 506 H 960" marker-end="url(#ah-o)"/>
+          <rect class="box o" x="966" y="474" width="222" height="64" rx="12"/><text class="bt o" x="1077" y="501">Attention supervision</text><text class="sm" x="1077" y="522">pointwise BCE</text>
+          <path class="inject" d="M1077 472 V 420 H 632 V 302" marker-end="url(#ah-o)"/>
         </g>
       </svg>
       </div>
