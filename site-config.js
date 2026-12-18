@@ -4,7 +4,7 @@ window.TACIT_CONFIG = {
   showPublicationStatus: false,
   publicationStatus: '',
   authors: [
-    { name: 'Yanhou Lai', href: 'https://www.ic.is.tohoku.ac.jp/members/' },
+    { name: 'Yanhou Lai', href: 'https://www.linkedin.com/in/laiyanhou/' },
     { name: 'Fucai Zhu', href: 'https://www.ic.is.tohoku.ac.jp/members/' },
     { name: 'Ruiqiang Wang', href: 'https://www.ic.is.tohoku.ac.jp/members/' },
     { name: 'Koichi Hashimoto', href: 'https://www.ic.is.tohoku.ac.jp/professor/en/' }
