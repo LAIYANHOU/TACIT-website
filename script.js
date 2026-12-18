@@ -66,31 +66,19 @@ document.querySelector('#copy-citation').addEventListener('click', async () => {
     status.textContent = 'Citation selected. Use your browser’s Copy command.';
   }
 });
-const videoTitles = {
-  TACIT_Video: 'TACIT full paper video',
-  ball_a2_vs_tacit: 'Ball placement: A2 and TACIT comparison',
-  peg_a2_vs_tacit: 'Peg insertion: A2 and TACIT comparison',
-  ball_future_contact_label: 'Training-only future-contact target',
-  ball_attention: 'Real-ball predicted attention in the camera view',
-  ball_attention_pointcloud_camera: 'Real-ball predicted camera-point attention',
-  sim_peg_attention: 'Simulated peg attention diagnostic'
-};
+const videoTitles = { TACIT_Video: 'TACIT full paper video' };
 for (const figure of document.querySelectorAll('[data-video]')) {
   const name = figure.dataset.video;
   const shell = figure.querySelector('.video-shell');
   const video = document.createElement('video');
-  video.controls = true; video.muted = true; video.defaultMuted = true; video.playsInline = true;
-  video.preload = 'none'; video.setAttribute('aria-label', videoTitles[name]);
-  video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
-  video.hidden = true; // No src is attached before explicit user interaction.
+  video.controls = true; video.playsInline = true; video.preload = 'none';
+  video.setAttribute('aria-label', videoTitles[name] || name); video.setAttribute('playsinline', '');
+  video.hidden = true;
   const start = document.createElement('button');
   start.type = 'button'; start.className = 'video-start';
-  start.setAttribute('aria-label', `Play ${videoTitles[name]}`);
+  start.setAttribute('aria-label', `Play ${videoTitles[name] || name}`);
   const poster = document.createElement('img');
-  poster.src = `assets/posters/${name}.jpg`; poster.alt = '';
-  poster.loading = name === 'TACIT_Video' ? 'eager' : 'lazy';
-  if (name === 'TACIT_Video') poster.fetchPriority = 'high';
-  poster.width = 960; poster.height = 540;
+  poster.src = `assets/posters/${name}.jpg`; poster.alt = ''; poster.loading = 'lazy'; poster.width = 960; poster.height = 540;
   const label = document.createElement('span'); label.className = 'play-label';
   label.append(createIcon('play'), document.createTextNode('Play video'));
   start.append(poster, label); shell.append(video, start);
@@ -99,12 +87,149 @@ for (const figure of document.querySelectorAll('[data-video]')) {
   const direct = document.createElement('a'); direct.href = `assets/videos/${name}.mp4`; direct.textContent = 'Open the MP4 file';
   error.append(direct); shell.append(error);
   video.addEventListener('error', () => { error.hidden = false; });
-  video.addEventListener('play', () => {
-    document.querySelectorAll('video').forEach(other => { if (other !== video) other.pause(); });
-  });
   start.addEventListener('click', async () => {
-    video.src = `assets/videos/${name}.mp4`; video.hidden = false; start.hidden = true;
-    video.focus();
-    try { await video.play(); } catch { /* Native controls allow a manual retry. */ }
+    video.src = `assets/videos/${name}.mp4`; video.hidden = false; start.hidden = true; video.focus();
+    try { await video.play(); } catch { /* controls allow retry */ }
   }, { once: true });
 }
+
+/* ---------- motion ---------- */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const header = document.querySelector('[data-header]');
+const navLinks = [...document.querySelectorAll('.nav-links a')];
+const onScroll = () => {
+  header.classList.toggle('scrolled', window.scrollY > 40);
+  let current = null;
+  for (const link of navLinks) {
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target && target.getBoundingClientRect().top < 140) current = link;
+  }
+  navLinks.forEach(link => link.classList.toggle('active', link === current));
+};
+onScroll();
+window.addEventListener('scroll', onScroll, { passive: true });
+
+const revealer = new IntersectionObserver(entries => {
+  for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); revealer.unobserve(entry.target); }
+}, { threshold: .18 });
+document.querySelectorAll('.reveal').forEach(el => revealer.observe(el));
+
+// Muted looping clips: load near the viewport, play only while visible.
+const ensureSrc = video => { if (!video.src && video.dataset.src) video.src = video.dataset.src; };
+const autoplay = new IntersectionObserver(entries => {
+  for (const { target: video, isIntersecting } of entries) {
+    if (isIntersecting) { ensureSrc(video); if (!reduceMotion) video.play().catch(() => {}); }
+    else video.pause();
+  }
+}, { rootMargin: '200px 0px', threshold: .2 });
+document.querySelectorAll('video[data-autoplay]').forEach(video => {
+  video.muted = true;
+  if (reduceMotion) video.controls = true;
+  autoplay.observe(video);
+});
+
+// Task comparison tabs.
+const compareVideo = document.querySelector('.compare-video');
+document.querySelectorAll('[data-compare]').forEach(button => button.addEventListener('click', () => {
+  const task = button.dataset.compare;
+  document.querySelectorAll('[data-compare]').forEach(b => b.setAttribute('aria-selected', String(b === button)));
+  compareVideo.dataset.src = `assets/story/video/${task}_compare.mp4`;
+  compareVideo.poster = `assets/story/video/${task}_compare.jpg`;
+  compareVideo.src = compareVideo.dataset.src;
+  compareVideo.setAttribute('aria-label', `${task === 'ball' ? 'Ball placement' : 'Peg insertion'}: A2 and TACIT rollouts side by side`);
+  if (!reduceMotion) compareVideo.play().catch(() => {});
+}));
+
+// Scrollytelling: the step in the middle of the viewport drives the stage.
+const stage = document.querySelector('.stage');
+const steps = [...document.querySelectorAll('.step')];
+const stageVideo = document.querySelector('[data-scrolly-video]');
+const setStep = n => {
+  stage.dataset.step = n;
+  steps.forEach(step => step.classList.toggle('active', step.dataset.step === n));
+  if (n === '4') { ensureSrc(stageVideo); if (!reduceMotion) stageVideo.play().catch(() => {}); }
+  else stageVideo.pause();
+};
+const stepper = new IntersectionObserver(entries => {
+  for (const entry of entries) if (entry.isIntersecting) setStep(entry.target.dataset.step);
+}, { rootMargin: '-42% 0px -42% 0px' });
+steps.forEach(step => stepper.observe(step));
+setStep('1');
+
+// Architecture: inference first, then the training path joins.
+const arch = document.querySelector('[data-arch]');
+const archNote = arch.querySelector('[data-mode-note]');
+const notes = {
+  infer: 'Inference: the head predicts attention from the current camera points. No contact label is used.',
+  train: 'Training: recorded contact becomes a 3D Gaussian target on the camera points and supervises the attention head with a pointwise BCE loss, next to the diffusion loss.'
+};
+let archTouched = false;
+const setMode = mode => {
+  arch.classList.toggle('train', mode === 'train');
+  arch.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
+  archNote.textContent = notes[mode];
+};
+arch.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { archTouched = true; setMode(b.dataset.mode); }));
+new IntersectionObserver((entries, obs) => {
+  if (entries.some(e => e.isIntersecting)) {
+    obs.disconnect();
+    setTimeout(() => { if (!archTouched) setMode('train'); }, reduceMotion ? 0 : 3200);
+  }
+}, { threshold: .45 }).observe(arch);
+
+// Task cards: five key frames cycle while a card is visible.
+const timers = new Map();
+const taskObserver = new IntersectionObserver(entries => {
+  for (const { target: card, isIntersecting } of entries) {
+    clearInterval(timers.get(card));
+    if (isIntersecting && !reduceMotion) timers.set(card, setInterval(() => card.advance(), 1100));
+  }
+}, { threshold: .35 });
+for (const card of document.querySelectorAll('[data-task]')) {
+  const name = card.dataset.task;
+  const imgs = [1, 2, 3, 4, 5].map(i => {
+    const img = document.createElement('img');
+    img.src = `assets/story/tasks/${name}${i}.webp`; img.alt = i === 1 ? `${card.dataset.label}: key frames of a successful rollout` : '';
+    img.loading = 'lazy'; card.append(img); return img;
+  });
+  const n = document.createElement('span'); n.className = 'task-n';
+  const meta = document.createElement('div'); meta.className = 'task-meta';
+  const h = document.createElement('h3'); h.textContent = card.dataset.label;
+  const dots = document.createElement('div'); dots.className = 'task-dots';
+  const ticks = imgs.map(() => { const t = document.createElement('i'); dots.append(t); return t; });
+  meta.append(h, dots); card.append(n, meta);
+  let k = 0;
+  card.advance = (to = (k + 1) % 5) => {
+    k = to; imgs.forEach((img, i) => img.classList.toggle('on', i === k));
+    ticks.forEach((t, i) => t.classList.toggle('on', i <= k)); n.textContent = k + 1;
+  };
+  card.advance(0);
+  card.addEventListener('click', () => card.advance());
+  taskObserver.observe(card);
+}
+
+// Three-seed controls as dot plots.
+const seedData = [
+  { title: 'Real ball placement', sub: 'Trials that reached the ball, out of 30 per seed', max: 30,
+    rows: [['A2', [4, 10, 9], '#8a94a3'], ['A2.5 · head only', [6, 4, 3], '#b9c0ca'], ['TACIT-contact', [29, 21, 27], '#e2702a'], ['TACIT', [30, 27, 26], '#5b3aa8', true]] },
+  { title: 'Simulated peg insertion', sub: 'Rollouts in which the peg moved, out of 81 per seed', max: 81,
+    rows: [['A2', [47, 28, 27], '#8a94a3'], ['A2.5 · head only', [33, 35, 59], '#b9c0ca'], ['TACIT-contact', [71, 81, 81], '#e2702a'], ['TACIT', [80, 77, 81], '#5b3aa8', true]] }
+];
+const seedGrid = document.querySelector('[data-seeds]');
+for (const panel of seedData) {
+  const card = document.createElement('article'); card.className = 'seed-card';
+  card.innerHTML = `<h3>${panel.title}</h3><p class="sub-t">${panel.sub}</p>`;
+  for (const [name, vals, color, ours] of panel.rows) {
+    const row = document.createElement('div'); row.className = `seed-row${ours ? ' ours' : ''}`;
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    row.innerHTML = `<span class="name">${name}</span><span class="track"><span class="bar" style="background:${color}33" data-w="${100 * mean / panel.max}"></span>${vals.map(v => `<span class="pt" style="background:${color}" data-l="${100 * v / panel.max}"></span>`).join('')}</span><span class="val">${vals.join(' · ')}</span>`;
+    card.append(row);
+  }
+  seedGrid.append(card);
+}
+new IntersectionObserver((entries, obs) => {
+  if (!entries.some(e => e.isIntersecting)) return;
+  obs.disconnect(); seedGrid.classList.add('in');
+  seedGrid.querySelectorAll('.bar').forEach(bar => { bar.style.width = `${bar.dataset.w}%`; });
+  seedGrid.querySelectorAll('.pt').forEach(pt => { pt.style.left = `${pt.dataset.l}%`; });
+}, { threshold: .3 }).observe(seedGrid);
