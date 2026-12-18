@@ -122,11 +122,20 @@ const revealer = new IntersectionObserver(entries => {
 document.querySelectorAll('.reveal').forEach(el => revealer.observe(el));
 
 // Muted looping clips: load near the viewport, play only while visible.
-const ensureSrc = video => { if (!video.src && video.dataset.src) video.src = video.dataset.src; };
+// Some phones (iOS Low Power Mode, in-app browsers) refuse autoplay; such clips
+// start on the first tap or key press instead.
+const ensureSrc = video => { if (!video.getAttribute('src') && video.dataset.src) video.src = video.dataset.src; };
+const visibleClips = new Set();
+const blockedClips = new Set();
+const tryPlay = video => video.play().then(() => blockedClips.delete(video)).catch(error => {
+  if (error && error.name === 'NotAllowedError') blockedClips.add(video);
+});
+const retryBlocked = () => blockedClips.forEach(video => { if (visibleClips.has(video)) tryPlay(video); });
+['touchend', 'pointerdown', 'keydown'].forEach(type => window.addEventListener(type, retryBlocked, { passive: true }));
 const autoplay = new IntersectionObserver(entries => {
   for (const { target: video, isIntersecting } of entries) {
-    if (isIntersecting) { ensureSrc(video); if (!reduceMotion) video.play().catch(() => {}); }
-    else video.pause();
+    if (isIntersecting) { visibleClips.add(video); ensureSrc(video); if (!reduceMotion) tryPlay(video); }
+    else { visibleClips.delete(video); video.pause(); }
   }
 }, { rootMargin: '200px 0px', threshold: .2 });
 document.querySelectorAll('video[data-autoplay]').forEach(video => {
@@ -144,8 +153,33 @@ document.querySelectorAll('[data-compare]').forEach(button => button.addEventLis
   compareVideo.poster = `assets/story/video/${task}_compare.jpg`;
   compareVideo.src = compareVideo.dataset.src;
   compareVideo.setAttribute('aria-label', `${task === 'ball' ? 'Ball placement' : 'Peg insertion'}: A2 and TACIT rollouts side by side`);
-  if (!reduceMotion) compareVideo.play().catch(() => {});
+  twin.poster = compareVideo.poster;
+  applyStack();
+  if (!reduceMotion) tryPlay(compareVideo);
 }));
+
+// Narrow screens: the side-by-side clip is shown as two stacked halves.
+// A muted twin of the same file shows the TACIT half and follows the main clip.
+const twin = document.querySelector('.compare-twin');
+const stacked = window.matchMedia('(max-width: 560px)');
+const applyStack = () => {
+  compareVideo.controls = !stacked.matches;
+  if (stacked.matches) {
+    if (twin.getAttribute('src') !== compareVideo.dataset.src) twin.src = compareVideo.dataset.src;
+    if (!compareVideo.paused) { twin.currentTime = compareVideo.currentTime; twin.play().catch(() => {}); }
+  } else if (twin.getAttribute('src')) { twin.pause(); twin.removeAttribute('src'); twin.load(); }
+};
+compareVideo.addEventListener('play', () => { if (stacked.matches) { applyStack(); twin.currentTime = compareVideo.currentTime; twin.play().catch(() => {}); } });
+compareVideo.addEventListener('pause', () => twin.pause());
+compareVideo.addEventListener('timeupdate', () => {
+  if (stacked.matches && !twin.seeking && Math.abs(twin.currentTime - compareVideo.currentTime) > .2) twin.currentTime = compareVideo.currentTime;
+});
+document.querySelector('.compare-frame').addEventListener('click', () => {
+  if (!stacked.matches) return;
+  if (compareVideo.paused) { ensureSrc(compareVideo); tryPlay(compareVideo); } else compareVideo.pause();
+});
+stacked.addEventListener('change', applyStack);
+applyStack();
 
 // Scrollytelling: the step in the middle of the viewport drives the stage.
 const stage = document.querySelector('.stage');
@@ -157,11 +191,37 @@ const setStep = n => {
   if (n === '4') { ensureSrc(stageVideo); if (!reduceMotion) stageVideo.play().catch(() => {}); }
   else stageVideo.pause();
 };
-const stepper = new IntersectionObserver(entries => {
-  for (const entry of entries) if (entry.isIntersecting) setStep(entry.target.dataset.step);
-}, { rootMargin: '-42% 0px -42% 0px' });
-steps.forEach(step => stepper.observe(step));
+// The active step is the one whose text sits nearest the middle of the part of
+// the screen where text is readable: below the sticky figure on phones, below
+// the header on wide screens.
+const stageWrap = document.querySelector('.stage-wrap');
+const narrow = window.matchMedia('(max-width: 960px)');
+const headerHeight = 64;
+let readTop = headerHeight;
+const measureStage = () => {
+  readTop = getComputedStyle(stageWrap).position === 'sticky' ? headerHeight + stageWrap.offsetHeight : headerHeight;
+  document.documentElement.style.setProperty('--read-h', `${Math.max(180, window.innerHeight - readTop)}px`);
+};
+const pickStep = () => {
+  const focus = readTop + (window.innerHeight - readTop) * .45;
+  let best = steps[0]; let bestDistance = Infinity;
+  for (const step of steps) {
+    const top = step.querySelector('h3').getBoundingClientRect().top;
+    const bottom = step.querySelector('p').getBoundingClientRect().bottom;
+    const distance = Math.abs((top + bottom) / 2 - focus);
+    if (distance < bestDistance) { bestDistance = distance; best = step; }
+  }
+  if (best.dataset.step !== stage.dataset.step || !best.classList.contains('active')) setStep(best.dataset.step);
+};
+let stepFrame = 0;
+const queueStep = () => { if (!stepFrame) stepFrame = requestAnimationFrame(() => { stepFrame = 0; pickStep(); }); };
+window.addEventListener('scroll', queueStep, { passive: true });
+window.addEventListener('resize', () => { measureStage(); queueStep(); });
+narrow.addEventListener('change', () => { measureStage(); queueStep(); });
+document.fonts?.ready.then(() => { measureStage(); queueStep(); });
+measureStage();
 setStep('1');
+pickStep();
 
 // Architecture: inference first, then the training path joins.
 const arch = document.querySelector('[data-arch]');
